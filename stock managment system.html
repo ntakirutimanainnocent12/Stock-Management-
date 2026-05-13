@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StockPro — Inventory Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+
+</head>
+<style>
+   :root {
+    --bg: #939397;
+    --surface: #4a4b4f;
+    --surface2: #181e2e;
+    --accent: #00e5a0;
+    --accent2: #0066ff;
+    --accent3: #ff6b35;
+    --text: #e8ecf4;
+    --text-muted: #6b7591;
+    --border: rgba(255,255,255,0.07);
+    --radius: 12px;
+    --radius-lg: 20px;
+    --shadow: 0 4px 30px rgba(189,198,196,0.97);
+    --glow: 0 0 40px rgba(0,229,160,0.15);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+  h1,h2,h3,h4,h5{font-family:'Syne',sans-serif}
+
+  .app{display:flex;flex-direction:column;min-height:100vh}
+  .page{display:none;flex-direction:column;flex:1}
+  .page.active{display:flex}
+
+  nav{position:sticky;top:0;z-index:100;background:rgba(27,36,59,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:64px}
+  .nav-logo{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;color:var(--text);text-decoration:none;display:flex;align-items:center;gap:10px;cursor:pointer}
+  .nav-logo span{color:var(--accent)}
+  .logo-icon{width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+  .nav-links{display:flex;align-items:center;gap:4px}
+  .nav-link{padding:8px 14px;border-radius:8px;font-size:0.88rem;font-weight:500;color:var(--text-muted);cursor:pointer;border:none;background:none;transition:all 0.2s;font-family:'DM Sans',sans-serif;position:relative}
+  .nav-link:hover,.nav-link.active{color:var(--text);background:var(--surface2)}
+  .nav-link.active::after{content:'';position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);width:20px;height:2px;background:var(--accent);border-radius:2px}
+  .nav-actions{display:flex;gap:10px;align-items:center}
+  .btn{padding:9px 20px;border-radius:8px;font-size:0.88rem;font-weight:500;cursor:pointer;border:none;transition:all 0.2s;font-family:'DM Sans',sans-serif;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+  .btn-ghost{background:transparent;color:var(--text-muted);border:1px solid var(--border)}
+  .btn-ghost:hover{color:var(--text);border-color:rgba(255,255,255,0.2)}
+  .btn-primary{background:var(--accent);color:#000;font-weight:600}
+  .btn-primary:hover{background:#18a860;transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,229,160,0.3)}
+  .btn-danger{background:rgba(255,59,92,0.15);color:#ff3b5c;border:1px solid rgba(255,59,92,0.3);font-weight:600}
+  .btn-danger:hover{background:#e0334f;color:#fff}
+  .btn-sm{padding:6px 14px;font-size:0.82rem}
+  .btn-icon{width:36px;height:36px;padding:0;justify-content:center;border-radius:8px;background:var(--surface2);color:var(--text-muted);border:1px solid var(--border)}
+  .btn-icon:hover{color:var(--text)}
+
+  /* AUTH */
+  .auth-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:2rem;position:relative;overflow:hidden}
+  .auth-bg{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(0,229,160,0.08) 0%,transparent 70%)}
+  .auth-bg::before{content:'';position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(0,102,255,0.08) 0%,transparent 70%);top:20%;left:10%;animation:float1 8s ease-in-out infinite}
+  .auth-bg::after{content:'';position:absolute;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,107,53,0.06) 0%,transparent 70%);bottom:20%;right:15%;animation:float2 10s ease-in-out infinite}
+  @keyframes float1{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+  @keyframes float2{0%,100%{transform:translateY(0)}50%{transform:translateY(20px)}}
+  .auth-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2.5rem;width:100%;max-width:420px;position:relative;z-index:1;box-shadow:var(--shadow);animation:slideUp 0.4s ease}
+  @keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+  .auth-header{text-align:center;margin-bottom:2rem}
+  .auth-icon{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 1rem}
+  .auth-card h2{font-size:1.6rem;font-weight:700;margin-bottom:0.4rem}
+  .auth-card p{color:var(--text-muted);font-size:0.9rem}
+
+  .form-group{margin-bottom:1.2rem}
+  label{display:block;font-size:0.83rem;font-weight:500;color:var(--text-muted);margin-bottom:6px;letter-spacing:0.02em}
+  input[type=text],input[type=email],input[type=password],input[type=number],select,textarea{width:100%;padding:11px 14px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.92rem;outline:none;transition:border-color 0.2s,box-shadow 0.2s}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,229,160,0.1)}
+  select option{background:var(--bg)}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .auth-footer{text-align:center;margin-top:1.5rem;font-size:0.88rem;color:var(--text-muted)}
+  .auth-footer a{color:var(--accent);cursor:pointer;text-decoration:none;font-weight:500}
+  .auth-footer a:hover{text-decoration:underline}
+  .divider{display:flex;align-items:center;gap:1rem;margin:1.2rem 0}
+  .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+  .divider span{font-size:0.8rem;color:var(--text-muted)}
+
+  /* HERO */
+  .hero{padding:5rem 2rem 4rem;text-align:center;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(0,229,160,0.1) 0%,transparent 60%)}
+  .hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(0,229,160,0.1);border:1px solid rgba(0,229,160,0.25);border-radius:100px;padding:6px 16px;font-size:0.8rem;color:var(--accent);font-weight:500;margin-bottom:1.5rem;letter-spacing:0.03em}
+  .hero h1{font-size:clamp(2.2rem,5vw,4rem);font-weight:800;line-height:1.1;margin-bottom:1.2rem}
+  .hero h1 span{color:var(--accent)}
+  .hero p{font-size:1.1rem;color:var(--text-muted);max-width:560px;margin:0 auto 2.5rem;line-height:1.7}
+  .hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .hero-stats{display:flex;gap:2rem;justify-content:center;flex-wrap:wrap;margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border)}
+  .stat{text-align:center}
+  .stat-num{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--accent)}
+  .stat-label{font-size:0.8rem;color:var(--text-muted);margin-top:2px}
+
+  section{padding:4rem 2rem;max-width:1200px;margin:0 auto;width:100%}
+  .section-head{text-align:center;margin-bottom:3rem}
+  .section-tag{display:inline-block;background:rgba(0,102,255,0.1);border:1px solid rgba(0,102,255,0.2);color:var(--accent2);border-radius:100px;padding:4px 14px;font-size:0.78rem;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:1rem}
+  .section-head h2{font-size:clamp(1.6rem,3vw,2.4rem);font-weight:700;margin-bottom:0.8rem}
+  .section-head p{color:var(--text-muted);font-size:1rem;max-width:520px;margin:0 auto;line-height:1.7}
+  .cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.2rem}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.8rem;transition:border-color 0.2s,transform 0.2s,box-shadow 0.2s}
+  .card:hover{border-color:rgba(255,255,255,0.15);transform:translateY(-3px);box-shadow:var(--shadow)}
+  .card-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:1.2rem}
+  .card h3{font-size:1.05rem;font-weight:700;margin-bottom:0.5rem}
+  .card p{color:var(--text-muted);font-size:0.88rem;line-height:1.6}
+
+  /* DASHBOARD */
+  .dash-wrap{padding:2rem;max-width:1200px;margin:0 auto;width:100%}
+  .dash-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem}
+  .dash-header h2{font-size:1.5rem;font-weight:700}
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-bottom:2rem}
+  .kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem;display:flex;align-items:flex-start;gap:1rem}
+  .kpi-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+  .kpi-label{font-size:0.8rem;color:var(--text-muted);margin-bottom:4px}
+  .kpi-val{font-family:'Syne',sans-serif;font-size:1.7rem;font-weight:700}
+  .kpi-delta{font-size:0.78rem;color:var(--accent);margin-top:2px}
+  .kpi-delta.neg{color:#ff3b5c}
+
+  /* TABLE */
+  .table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+  .table-head{padding:1.2rem 1.5rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:0.8rem}
+  .table-head h3{font-size:1rem;font-weight:600}
+  .search-bar{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:6px 12px}
+  .search-bar input{border:none;background:transparent;color:var(--text);font-size:0.88rem;width:180px;outline:none;font-family:inherit}
+  table{width:100%;border-collapse:collapse}
+  th{padding:10px 16px;text-align:left;font-size:0.78rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid var(--border)}
+  td{padding:13px 16px;font-size:0.88rem;border-bottom:1px solid rgba(255,255,255,0.04)}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:rgba(255,255,255,0.02)}
+  .badge{display:inline-block;padding:3px 10px;border-radius:100px;font-size:0.75rem;font-weight:600}
+  .badge-green{background:rgba(0,229,160,0.12);color:var(--accent)}
+  .badge-red{background:rgba(255,59,92,0.12);color:#ff3b5c}
+  .badge-yellow{background:rgba(255,193,7,0.12);color:#ffc107}
+  .badge-blue{background:rgba(0,102,255,0.12);color:#4d94ff}
+
+  /* MODAL — fixed to use .open class matching JS */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(6px);z-index:200;display:none;align-items:center;justify-content:center;padding:1rem}
+  .modal-overlay.open{display:flex}
+  .modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2rem;width:100%;max-width:520px;animation:slideUp 0.3s ease;max-height:90vh;overflow-y:auto}
+  .modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+  .modal-header h3{font-size:1.1rem;font-weight:700}
+  .modal-close{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1.2rem;padding:4px;border-radius:6px}
+  .modal-close:hover{color:var(--text);background:var(--surface2)}
+  .modal-actions{display:flex;gap:10px;margin-top:1.5rem;justify-content:flex-end}
+
+  /* DELETE CONFIRM */
+  .delete-confirm-box{background:rgba(255,59,92,0.06);border:1px solid rgba(255,59,92,0.2);border-radius:10px;padding:1rem 1.2rem;margin-bottom:1rem;font-size:0.9rem;line-height:1.5;color:var(--text-muted)}
+  .delete-confirm-box strong{color:#ff3b5c}
+
+  /* FEATURES */
+  .feat-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1rem}
+  .feat-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.8rem;display:flex;gap:1rem;transition:all 0.2s}
+  .feat-item:hover{border-color:rgba(0,229,160,0.25);box-shadow:var(--glow)}
+  .feat-num{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:rgba(0,229,160,0.2);line-height:1;flex-shrink:0;width:40px}
+  .feat-body h4{font-size:1rem;font-weight:700;margin-bottom:0.4rem}
+  .feat-body p{font-size:0.86rem;color:var(--text-muted);line-height:1.6}
+
+  /* ABOUT */
+  .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center}
+  @media(max-width:768px){.about-grid{grid-template-columns:1fr}}
+  .about-visual{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2rem;text-align:center;background:linear-gradient(135deg,var(--surface) 0%,rgba(0,229,160,0.03) 100%)}
+  .about-visual .big-icon{font-size:5rem;display:block;margin-bottom:1rem}
+  .team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-top:2rem}
+  .team-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;text-align:center}
+  .avatar{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 0.8rem}
+  .team-card h4{font-size:0.95rem;font-weight:600;margin-bottom:2px}
+  .team-card span{font-size:0.8rem;color:var(--text-muted)}
+
+  /* FOOTER */
+  footer{background:var(--surface);border-top:1px solid var(--border);padding:3rem 2rem 1.5rem;margin-top:auto}
+  .footer-grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem}
+  @media(max-width:768px){.footer-grid{grid-template-columns:1fr 1fr}}
+  @media(max-width:480px){.footer-grid{grid-template-columns:1fr}}
+  .footer-brand p{color:var(--text-muted);font-size:0.88rem;line-height:1.6;margin:1rem 0;max-width:260px}
+  .social-links{display:flex;gap:8px}
+  .social-link{width:34px;height:34px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;text-decoration:none;color:var(--text-muted);transition:all 0.2s}
+  .social-link:hover{color:var(--accent);border-color:rgba(0,229,160,0.3)}
+  .footer-col h5{font-size:0.85rem;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:1rem;color:var(--text-muted)}
+  .footer-col a{display:block;color:var(--text-muted);text-decoration:none;font-size:0.88rem;margin-bottom:0.6rem;transition:color 0.2s;cursor:pointer}
+  .footer-col a:hover{color:var(--text)}
+  .footer-bottom{max-width:1200px;margin:2rem auto 0;padding-top:1.5rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+  .footer-bottom p{font-size:0.82rem;color:var(--text-muted)}
+
+  /* TOAST */
+  .toast-wrap{position:fixed;bottom:1.5rem;right:1.5rem;z-index:999;display:flex;flex-direction:column;gap:8px}
+  .toast{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;font-size:0.88rem;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow);animation:slideUp 0.3s ease}
+  .toast.success{border-left:3px solid var(--accent)}
+  .toast.error{border-left:3px solid #ff3b5c}
+
+  /* MISC */
+  .page-pad{padding:2rem;max-width:1200px;margin:0 auto;width:100%}
+  .color1{background:rgba(0,229,160,0.12)}
+  .color2{background:rgba(0,102,255,0.12)}
+  .color3{background:rgba(255,107,53,0.12)}
+  .color4{background:rgba(255,193,7,0.12)}
+  .color5{background:rgba(161,100,255,0.12)}
+  .flex{display:flex}
+  .gap-1{gap:0.5rem}
+  .items-center{align-items:center}
+  .justify-between{justify-content:space-between}
+  .mb-1{margin-bottom:0.5rem}
+  .mb-2{margin-bottom:1rem}
+  .text-muted{color:var(--text-muted);font-size:0.85rem}
+  .w-full{width:100%}
+  .mt-1{margin-top:0.5rem}
+  .alert{padding:12px 16px;border-radius:8px;font-size:0.88rem;margin-bottom:1rem}
+  .alert-info{background:rgba(0,102,255,0.1);border:1px solid rgba(0,102,255,0.2);color:#7eb8ff}
+  .progress-bar{height:6px;background:var(--surface2);border-radius:100px;overflow:hidden;margin-top:6px}
+  .progress-fill{height:100%;border-radius:100px;background:var(--accent);transition:width 0.5s}
+  .chart-bar-group{display:flex;align-items:flex-end;gap:8px;height:120px;padding:0 0.5rem}
+  .chart-bar{flex:1;background:rgba(0,229,160,0.2);border-radius:6px 6px 0 0;border:1px solid rgba(0,229,160,0.3);position:relative;transition:all 0.3s;cursor:pointer}
+  .chart-bar:hover{background:rgba(0,229,160,0.4)}
+  .month-labels{display:flex;gap:8px;padding:4px 0.5rem 0}
+  .month-labels span{flex:1;text-align:center;font-size:0.65rem;color:var(--text-muted)}
+  #logged-username{color:var(--accent);font-weight:600}
+  .user-pill{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:100px;padding:4px 12px 4px 6px}
+  .user-avatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#000}
+  .nav-auth{display:none}
+  .nav-auth.visible{display:flex;gap:10px;align-items:center}
+  .nav-public{display:flex;gap:10px;align-items:center}
+  .td-actions{display:flex;gap:6px;flex-wrap:wrap}
+  .empty-row td{text-align:center;color:var(--text-muted);padding:2rem;font-style:italic}
+  .logo-img {
+    width: 40px;
+    height: 30px;
+    border-radius: 20%;
+
+  }
+</style>
+<body>
+<div class="app">
+<!-- ════════════════════ NAV ════════════════════ -->
+<nav id="main-nav">
+<a class="nav-logo" href="logo.png" onclick="navigate(isLoggedIn ? 'dashboard' : 'home')">
+   
+    <div class="logo-icon">
+       <img src="logo.png" alt="StockPro Logo" class="logo-img"
+         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+    </div>
+    Stock<span>managment</span>
+  </a>
+  <div class="nav-links" id="nav-links-public">
+    <button class="nav-link active" onclick="navigate('home')" data-page="home">Home</button>
+    <button class="nav-link" onclick="navigate('features')" data-page="features">Features</button>
+    <button class="nav-link" onclick="navigate('about')" data-page="about">About Us</button>
+  </div>
+  <div class="nav-links" id="nav-links-dash" style="display:none">
+    <button class="nav-link" onclick="navigate('dashboard')" data-page="dashboard">Home</button>
+    <button class="nav-link" onclick="navigate('stock')" data-page="stock">Stock</button>
+    <button class="nav-link" onclick="navigate('sales')" data-page="sales">Sales</button>
+    <button class="nav-link" onclick="navigate('suppliers')" data-page="suppliers">Suppliers</button>
+    <button class="nav-link" onclick="navigate('features')" data-page="features">Features</button>
+    <button class="nav-link" onclick="navigate('about')" data-page="about">About Us</button>
+  </div>
+  <div class="nav-public" id="nav-actions-public">
+    <button class="btn btn-ghost btn-sm" onclick="navigate('login')">Log In</button>
+    <button class="btn btn-primary btn-sm" onclick="navigate('signup')">Sign Up</button>
+  </div>
+  <div class="nav-auth" id="nav-actions-auth">
+    <div class="user-pill">
+      <div class="user-avatar" id="nav-avatar">U</div>
+      <span id="logged-username">User</span>
+    </div>
+    <button class="btn btn-danger btn-sm" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<!-- ════ LOGIN ════ -->
+<div id="page-login" class="page active">
+  <div class="auth-wrap">
+    <div class="auth-bg"></div>
+    <div class="auth-card">
+      <div class="auth-header">
+        <img src="cart.png" style="border-radius: 5px;">
+        <h2>Welcome back</h2>
+        <p>Sign in to your StockPro account</p>
+      </div>
+      <div class="alert alert-info">Demo: use any email &amp; password to log in</div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="login-email" placeholder="you@company.com" value="admin@stockpro.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-pass" placeholder="••••••••" value="password123">
+      </div>
+      <button class="btn btn-primary w-full" style="margin-top:0.5rem" onclick="doLogin()">Sign In →</button>
+      <div class="divider"><span>or</span></div>
+      <div class="auth-footer">Don't have an account? <a onclick="navigate('signup')">Create one free</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ SIGNUP ════ -->
+<div id="page-signup" class="page">
+  <div class="auth-wrap">
+    <div class="auth-bg"></div>
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-icon">🚀</div>
+        <h2>Create account</h2>
+        <p>Start managing your inventory today</p>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>First Name</label><input type="text" id="su-fname" placeholder="First name"></div>
+        <div class="form-group"><label>Last Name</label><input type="text" id="su-lname" placeholder="Last name"></div>
+      </div>
+      <div class="form-group"><label>Company Name</label><input type="text" id="su-company" placeholder="Your company"></div>
+      <div class="form-group"><label>Email Address</label><input type="email" id="su-email" placeholder="you@company.com"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="su-pass" placeholder="Min 8 characters"></div>
+      <button class="btn btn-primary w-full" style="margin-top:0.5rem" onclick="doSignup()">Create Account →</button>
+      <div class="auth-footer">Already have an account? <a onclick="navigate('login')">Sign in</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ HOME ════ -->
+<div id="page-home" class="page">
+  <div class="hero">
+    <div class="hero-badge">✦ Complete Inventory Solution</div>
+    <h1>Smart Stock<br>Management for<br><span>Modern Business</span></h1>
+    <p>Take full control of your inventory, track sales in real-time, manage suppliers, and make data-driven decisions — all in one beautiful platform.</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary" onclick="navigate('signup')">Get Started Free →</button>
+      <button class="btn btn-ghost" onclick="navigate('features')">Explore Features</button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">10K+</div><div class="stat-label">Businesses</div></div>
+      <div class="stat"><div class="stat-num">99.9%</div><div class="stat-label">Uptime</div></div>
+      <div class="stat"><div class="stat-num">$2.4B</div><div class="stat-label">Inventory Tracked</div></div>
+      <div class="stat"><div class="stat-num">40%</div><div class="stat-label">Avg Cost Reduction</div></div>
+    </div>
+  </div>
+  <section>
+    <div class="section-head">
+      <div class="section-tag">Core Modules</div>
+      <h2>Everything you need to manage inventory</h2>
+      <p>A complete suite of tools designed to streamline operations and boost efficiency across your entire supply chain.</p>
+    </div>
+    <div class="cards-grid">
+      <div class="card"><div class="card-icon color1">📦</div><h3>Real-Time Stock Tracking</h3><p>Monitor inventory levels live. Get instant alerts for low stock, expiring items, and discrepancies — before they become problems.</p></div>
+      <div class="card"><div class="card-icon color2">💳</div><h3>Sales Management</h3><p>Process transactions, generate invoices, and track revenue trends with powerful analytics and reporting tools.</p></div>
+      <div class="card"><div class="card-icon color3">🏭</div><h3>Supplier Network</h3><p>Maintain a complete supplier database, automate purchase orders, and track delivery timelines seamlessly.</p></div>
+      <div class="card"><div class="card-icon color4">📊</div><h3>Advanced Analytics</h3><p>Visual dashboards, trend analysis, and predictive insights help you make smarter business decisions.</p></div>
+      <div class="card"><div class="card-icon color5">🔔</div><h3>Smart Alerts</h3><p>Automated notifications for critical events. Never miss a reorder point, payment deadline, or delivery again.</p></div>
+      <div class="card"><div class="card-icon color1">🔒</div><h3>Role-Based Access</h3><p>Granular permission controls let you assign exactly the right access level to every team member securely.</p></div>
+    </div>
+  </section>
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand"><div class="nav-logo" style="display:inline-flex"><div class="logo-icon">📦</div>Stock<span style="color:var(--accent)">Pro</span></div><p>The complete inventory management platform for growing businesses worldwide.</p><div class="social-links"><a class="social-link">𝕏</a><a class="social-link">in</a><a class="social-link">f</a></div></div>
+      <div class="footer-col"><h5>Navigation</h5><a onclick="navigate('home')">Home</a><a onclick="navigate('features')">Features</a><a onclick="navigate('about')">About Us</a><a onclick="navigate('login')">Login</a><a onclick="navigate('signup')">Sign Up</a></div>
+      <div class="footer-col"><h5>Platform</h5><a>Stock Management</a><a>Sales Tracking</a><a>Supplier Portal</a><a>Analytics</a><a>API Access</a></div>
+      <div class="footer-col"><h5>Contact</h5><a>📧 kinginnocent795@gmail.com</a><a>📞 +250 798 726 638</a><a>🌐 www.stockpro.com</a><a>📍 San Francisco, CA</a></div>
+    </div>
+    <div class="footer-bottom"><p>© 2026 StockPro Inc. All rights reserved.</p><p>Privacy Policy · Terms of Service · Cookie Policy</p></div>
+  </footer>
+</div>
+
+<!-- ════ DASHBOARD ════ -->
+<div id="page-dashboard" class="page">
+  <div class="dash-wrap">
+    <div class="dash-header">
+      <div>
+        <h2>Good morning, <span id="dash-name" style="color:var(--accent)">User</span> 👋</h2>
+        <p class="text-muted">Here's what's happening with your inventory today.</p>
+      </div>
+      <button class="btn btn-primary" onclick="openModal('add-stock-modal')">+ Add Stock</button>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-icon color1">📦</div><div><div class="kpi-label">Total Products</div><div class="kpi-val" id="kpi-total">0</div><div class="kpi-delta">Live count</div></div></div>
+      <div class="kpi"><div class="kpi-icon color2">💰</div><div><div class="kpi-label">Stock Value</div><div class="kpi-val" id="kpi-value">$0</div><div class="kpi-delta">Total inventory worth</div></div></div>
+      <div class="kpi"><div class="kpi-icon color3">⚠️</div><div><div class="kpi-label">Low Stock Alerts</div><div class="kpi-val" id="kpi-low">0</div><div class="kpi-delta neg" id="kpi-low-label">Items need attention</div></div></div>
+      <div class="kpi"><div class="kpi-icon color4">🏭</div><div><div class="kpi-label">Active Suppliers</div><div class="kpi-val" id="kpi-suppliers">0</div><div class="kpi-delta">In your network</div></div></div>
+    </div>
+    <div class="table-wrap" style="margin-bottom:1.2rem;padding:1.5rem">
+      <div class="flex justify-between items-center mb-2">
+        <h3 style="font-size:1rem;font-weight:600">Sales Overview — 2026</h3>
+        <span class="badge badge-green">↑ 8.4%</span>
+      </div>
+      <div class="chart-bar-group" id="sales-chart"></div>
+      <div class="month-labels" id="chart-labels"></div>
+    </div>
+    <div class="table-wrap">
+      <div class="table-head">
+        <h3>Recent Transactions</h3>
+        <button class="btn btn-ghost btn-sm" onclick="navigate('sales')">View All</button>
+      </div>
+      <table>
+        <thead><tr><th>ID</th><th>Customer</th><th>Products</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody id="dash-sales-body"></tbody>
+      </table>
+    </div>
+  </div>
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand"><div class="nav-logo" style="display:inline-flex"><div class="logo-icon">📦</div>Stock<span style="color:var(--accent)">Pro</span></div><p>Complete inventory management for modern business.</p></div>
+      <div class="footer-col"><h5>Navigation</h5><a onclick="navigate('dashboard')">Home</a><a onclick="navigate('stock')">Stock</a><a onclick="navigate('sales')">Sales</a><a onclick="navigate('suppliers')">Suppliers</a></div>
+      <div class="footer-col"><h5>Contact</h5><a>📧 kinginnocent795@gmail.com</a><a>📞 +250 798 726 638</a></div>
+      <div class="footer-col"><h5>Legal</h5><a>Privacy Policy</a><a>Terms of Service</a></div>
+    </div>
+    <div class="footer-bottom"><p>© 2026 StockPro Inc. All rights reserved.</p><p><a style="color:var(--text-muted);cursor:pointer" onclick="logout()">Logout</a></p></div>
+  </footer>
+</div>
+
+<!-- ════ STOCK ════ -->
+<div id="page-stock" class="page">
+  <div class="dash-wrap">
+    <div class="dash-header">
+      <div>
+        <h2>Stock Management</h2>
+        <p class="text-muted">Track and manage your entire product inventory.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-ghost" onclick="printStockReport()">🖨️ Print Report</button>
+        <button class="btn btn-primary" onclick="openModal('add-stock-modal')">+ Add Product</button>
+      </div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-icon color1">📦</div><div><div class="kpi-label">Total SKUs</div><div class="kpi-val" id="stock-kpi-total">0</div></div></div>
+      <div class="kpi"><div class="kpi-icon color2">💵</div><div><div class="kpi-label">Stock Value</div><div class="kpi-val" id="stock-kpi-val">$0</div></div></div>
+      <div class="kpi"><div class="kpi-icon color3">⚠️</div><div><div class="kpi-label">Low Stock</div><div class="kpi-val" id="stock-kpi-low">0</div><div class="kpi-delta neg">Action needed</div></div></div>
+      <div class="kpi"><div class="kpi-icon color4">✅</div><div><div class="kpi-label">In Stock</div><div class="kpi-val" id="stock-kpi-in">0</div><div class="kpi-delta" id="stock-kpi-pct">0%</div></div></div>
+    </div>
+    <div class="table-wrap">
+      <div class="table-head">
+        <h3>Product Inventory</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <div class="search-bar"><span>🔍</span><input type="text" id="stock-search" placeholder="Search products..." oninput="renderStockTable()"></div>
+          <button class="btn btn-ghost btn-sm" onclick="openModal('add-stock-modal')">+ Add</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>SKU</th><th>Product Name</th><th>Category</th><th>Qty</th><th>Unit Price</th><th>Stock Value</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="stock-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand"><div class="nav-logo" style="display:inline-flex"><div class="logo-icon">📦</div>Stock<span style="color:var(--accent)">Pro</span></div><p>Complete inventory management for modern business.</p></div>
+      <div class="footer-col"><h5>Navigation</h5><a onclick="navigate('dashboard')">Home</a><a onclick="navigate('stock')">Stock</a><a onclick="navigate('sales')">Sales</a><a onclick="navigate('suppliers')">Suppliers</a></div>
+      <div class="footer-col"><h5>Contact</h5><a>📧 kinginnocent795@gmail.com</a><a>📞 +250 798 726 638</a></div>
+      <div class="footer-col"><h5>Legal</h5><a>Privacy Policy</a><a>Terms of Service</a></div>
+    </div>
+    <div class="footer-bottom"><p>© 2026 StockPro Inc.</p><p><a style="color:var(--text-muted);cursor:pointer" onclick="logout()">Logout</a></p></div>
+  </footer>
+</div>
+
+<!-- ════ SALES ════ -->
+<div id="page-sales" class="page">
+  <div class="dash-wrap">
+    <div class="dash-header">
+      <div>
+        <h2>Sales Management</h2>
+        <p class="text-muted">Track transactions, revenue and customer orders.</p>
+      </div>
+      <button class="btn btn-primary" onclick="openModal('add-sale-modal')">+ New Sale</button>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-icon color1">💰</div><div><div class="kpi-label">Total Revenue</div><div class="kpi-val" id="sales-kpi-rev">$0</div></div></div>
+      <div class="kpi"><div class="kpi-icon color2">🛒</div><div><div class="kpi-label">Total Orders</div><div class="kpi-val" id="sales-kpi-orders">0</div></div></div>
+      <div class="kpi"><div class="kpi-icon color3">✅</div><div><div class="kpi-label">Completed</div><div class="kpi-val" id="sales-kpi-paid">0</div></div></div>
+      <div class="kpi"><div class="kpi-icon color4">⏳</div><div><div class="kpi-label">Pending</div><div class="kpi-val" id="sales-kpi-pending">0</div></div></div>
+    </div>
+    <div class="table-wrap">
+      <div class="table-head">
+        <h3>Sales Transactions</h3>
+        <div class="search-bar"><span>🔍</span><input type="text" id="sales-search" placeholder="Search sales..." oninput="renderSalesTable()"></div>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Order ID</th><th>Customer</th><th>Product</th><th>Qty</th><th>Amount</th><th>Payment</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+          <tbody id="sales-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand"><div class="nav-logo" style="display:inline-flex"><div class="logo-icon">📦</div>Stock<span style="color:var(--accent)">Pro</span></div><p>Complete inventory management for modern business.</p></div>
+      <div class="footer-col"><h5>Navigation</h5><a onclick="navigate('dashboard')">Home</a><a onclick="navigate('stock')">Stock</a><a onclick="navigate('sales')">Sales</a><a onclick="navigate('suppliers')">Suppliers</a></div>
+      <div class="footer-col"><h5>Contact</h5><a>📧 kinginnocent795@gmail.com</a><a>📞 +250 798 726 638</a></div>
+      <div class="footer-col"><h5>Legal</h5><a>Privacy Policy</a><a>Terms of Service</a></div>
+    </div>
+    <div class="footer-bottom"><p>© 2026 StockPro Inc.</p><p><a style="color:var(--text-muted);cursor:pointer" onclick="logout()">Logout</a></p></div>
+  </footer>
+</div>
+
+<!-- ════ SUPPLIERS ════ -->
+<div id="page-suppliers" class="page">
+  <div class="dash-wrap">
+    <div class="dash-header">
+      <div>
+        <h2>Supplier Management</h2>
+        <p class="text-muted">Manage your vendor relationships and purchase orders.</p>
+      </div>
+      <button class="btn btn-primary" onclick="openModal('add-supplier-modal')">+ Add Supplier</button>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-icon color1">🏭</div><div><div class="kpi-label">Total Suppliers</div><div class="kpi-val" id="sup-kpi-total">0</div></div></div>
+      <div class="kpi"><div class="kpi-icon color2">✅</div><div><div class="kpi-label">Active</div><div class="kpi-val" id="sup-kpi-active">0</div></div></div>
+      <div class="kpi"><div class="kpi-icon color3">⏸️</div><div><div class="kpi-label">Under Review</div><div class="kpi-val" id="sup-kpi-review">0</div></div></div>
+      <div class="kpi"><div class="kpi-icon color4">❌</div><div><div class="kpi-label">Inactive</div><div class="kpi-val" id="sup-kpi-inactive">0</div></div></div>
+    </div>
+    <div class="table-wrap">
+      <div class="table-head">
+        <h3>Supplier Directory</h3>
+        <div class="search-bar"><span>🔍</span><input type="text" id="sup-search" placeholder="Search suppliers..." oninput="renderSuppliersTable()"></div>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>ID</th><th>Company</th><th>Category</th><th>Contact</th><th>Phone</th><th>Lead Time</th><th>Rating</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="sup-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand"><div class="nav-logo" style="display:inline-flex"><div class="logo-icon">📦</div>Stock<span style="color:var(--accent)">Pro</span></div><p>Complete inventory management for modern business.</p></div>
+      <div class="footer-col"><h5>Navigation</h5><a onclick="navigate('dashboard')">Home</a><a onclick="navigate('stock')">Stock</a><a onclick="navigate('sales')">Sales</a><a onclick="navigate('suppliers')">Suppliers</a></div>
+      <div class="footer-col"><h5>Contact</h5><a>📧 kinginnocent795@gmail.com</a><a>📞 +250 798 726 638</a></div>
+      <div class="footer-col"><h5>Legal</h5><a>Privacy Policy</a><a>Terms of Service</a></div>
+    </div>
+    <div class="footer-bottom"><p>© 2026 StockPro Inc.</p><p><a style="color:var(--text-muted);cursor:pointer" onclick="logout()">Logout</a></p></div>
+  </footer>
+</div>
+
+<!-- ════ FEATURES ════ -->
+<div id="page-features" class="page">
+  <div class="page-pad">
+    <div class="section-head" style="padding-top:2rem">
+      <div class="section-tag">Full Feature List</div>
+      <h2>Built for serious inventory management</h2>
+      <p>Every feature has been meticulously designed to solve real-world business challenges and improve operational efficiency.</p>
+    </div>
+    <div class="feat-list" style="max-width:1100px;margin:0 auto">
+      <div class="feat-item"><div class="feat-num">01</div><div class="feat-body"><h4>Real-Time Inventory Tracking</h4><p>Monitor stock levels across all locations in real-time. Automated low-stock alerts prevent stockouts before they happen.</p></div></div>
+      <div class="feat-item"><div class="feat-num">02</div><div class="feat-body"><h4>Multi-Location Support</h4><p>Manage inventory across multiple warehouses, stores, or locations from a single unified dashboard.</p></div></div>
+      <div class="feat-item"><div class="feat-num">03</div><div class="feat-body"><h4>Barcode &amp; QR Scanning</h4><p>Instant product lookup and stock updates using any mobile device camera or external scanner hardware.</p></div></div>
+      <div class="feat-item"><div class="feat-num">04</div><div class="feat-body"><h4>Sales Analytics &amp; Reports</h4><p>Deep insights into revenue trends, top products, seasonal patterns, and team performance metrics.</p></div></div>
+      <div class="feat-item"><div class="feat-num">05</div><div class="feat-body"><h4>Automated Purchase Orders</h4><p>Set reorder points and let the system automatically generate and send POs to your suppliers when stock falls low.</p></div></div>
+      <div class="feat-item"><div class="feat-num">06</div><div class="feat-body"><h4>Supplier Relationship Management</h4><p>Maintain supplier profiles, track performance ratings, lead times, and payment terms in one place.</p></div></div>
+      <div class="feat-item"><div class="feat-num">07</div><div class="feat-body"><h4>Invoice &amp; Billing Engine</h4><p>Generate professional invoices, track payments, and manage accounts receivable with automated reminders.</p></div></div>
+      <div class="feat-item"><div class="feat-num">08</div><div class="feat-body"><h4>Role-Based Permissions</h4><p>Fine-grained access control — assign Admin, Manager, or Viewer roles to each team member with custom permissions.</p></div></div>
+      <div class="feat-item"><div class="feat-num">09</div><div class="feat-body"><h4>Export &amp; Integration</h4><p>Export data to Excel, CSV, or PDF. Integrate with QuickBooks, Shopify, WooCommerce, and 50+ other platforms via API.</p></div></div>
+      <div class="feat-item"><div class="feat-num">10</div><div class="feat-body"><h4>Audit Trail &amp; History</h4><p>Every change is logged with user, timestamp, and before/after values. Full compliance-ready audit trail.</p></div></div>
+      <div class="feat-item"><div class="feat-num">11</div><div class="feat-body"><h4>Predictive Demand Forecasting</h4><p>AI-powered forecasting analyzes historical data to predict future demand and optimize stock levels automatically.</p></div></div>
+      <div class="feat-item"><div class="feat-num">12</div><div class="feat-body"><h4>Mobile App Access</h4><p>Full-featured iOS and Android apps let your team manage inventory on the go — even offline with sync.</p></div></div>
+    </div>
+  </div>
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand"><div class="nav-logo" style="display:inline-flex"><div class="logo-icon">📦</div>Stock<span style="color:var(--accent)">Pro</span></div><p>Complete inventory management for modern business.</p></div>
+      <div class="footer-col"><h5>Navigation</h5><a onclick="navigate('home')">Home</a><a onclick="navigate('features')">Features</a><a onclick="navigate('about')">About Us</a></div>
+      <div class="footer-col"><h5>Contact</h5><a>📧 kinginnocent795@gmail.com</a><a>📞 +250 798 726 638</a></div>
+      <div class="footer-col"><h5>Legal</h5><a>Privacy Policy</a><a>Terms of Service</a></div>
+    </div>
+    <div class="footer-bottom"><p>© 2026 StockPro Inc. All rights reserved.</p></div>
+  </footer>
+</div>
+
+<!-- ════ ABOUT ════ -->
+<div id="page-about" class="page">
+  <div class="page-pad">
+    <div class="section-head" style="padding-top:2rem">
+      <div class="section-tag">Our Story</div>
+      <h2>Built by operators, for operators</h2>
+      <p>We started StockPro because we experienced firsthand how painful inventory management could be. We decided to build the system we always wished existed.</p>
+    </div>
+    <div class="about-grid" style="max-width:1000px;margin:0 auto 3rem">
+      <div>
+        <h3 style="font-size:1.4rem;font-weight:700;margin-bottom:1rem">Our Mission</h3>
+        <p style="color:var(--text-muted);line-height:1.8;margin-bottom:1.2rem">We believe every business deserves enterprise-grade inventory tools — regardless of their size. Our mission is to make world-class stock management accessible, affordable, and beautiful for businesses of all sizes.</p>
+        <p style="color:var(--text-muted);line-height:1.8;margin-bottom:1.5rem">Since 2018, we've helped over 10,000 businesses across 80 countries take control of their inventory, reduce waste, and grow revenue.</p>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap">
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1rem 1.5rem;text-align:center"><div style="font-family:Syne,sans-serif;font-size:1.8rem;font-weight:800;color:var(--accent)">2018</div><div style="font-size:0.8rem;color:var(--text-muted)">Founded</div></div>
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1rem 1.5rem;text-align:center"><div style="font-family:Syne,sans-serif;font-size:1.8rem;font-weight:800;color:var(--accent)">80+</div><div style="font-size:0.8rem;color:var(--text-muted)">Countries</div></div>
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1rem 1.5rem;text-align:center"><div style="font-family:Syne,sans-serif;font-size:1.8rem;font-weight:800;color:var(--accent)">120+</div><div style="font-size:0.8rem;color:var(--text-muted)">Team Members</div></div>
+        </div>
+      </div>
+      <div class="about-visual">
+        <span class="big-icon">🏢</span>
+        <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.5rem">StockPro HQ</h3>
+        <p style="color:var(--text-muted);font-size:0.88rem">123 Commerce Avenue, San Francisco, CA 94103</p>
+        <p style="color:var(--text-muted);font-size:0.88rem;margin-top:0.5rem">📧 kinginnocent795@gmail.com<br>📞 +250 798 726 638</p>
+      </div>
+    </div>
+    <div class="section-head"><h2>Meet the Team</h2><p>The passionate people behind StockPro.</p></div>
+    <div class="team-grid" style="max-width:900px;margin:0 auto">
+      <div class="team-card"><div class="avatar color1">👩</div><h4>T.chrevine</h4><span>CEO &amp; Co-Founder</span></div>
+      <div class="team-card"><div class="avatar color2">👩‍🦳</div><h4>M.gaudance</h4><span>CTO &amp; Co-Founder</span></div>
+      <div class="team-card"><div class="avatar color3">👱🏿‍♀️</div><h4>N.sarah</h4><span>Head of Design</span></div>
+      <div class="team-card"><div class="avatar color4">👩‍📊</div><h4>T.chantal</h4><span>Head of Product</span></div>
+    </div>
+  </div>
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand"><div class="nav-logo" style="display:inline-flex"><div class="logo-icon">📦</div>Stock<span style="color:var(--accent)">Pro</span></div><p>Complete inventory management for modern business.</p></div>
+      <div class="footer-col"><h5>Navigation</h5><a onclick="navigate('home')">Home</a><a onclick="navigate('features')">Features</a><a onclick="navigate('about')">About Us</a></div>
+      <div class="footer-col"><h5>Contact</h5><a>📧 kinginnocent795@gmail.com</a><a>📞 +250 798 726 638</a></div>
+      <div class="footer-col"><h5>Legal</h5><a>Privacy Policy</a><a>Terms of Service</a></div>
+    </div>
+    <div class="footer-bottom"><p>© 2026 StockPro Inc. All rights reserved.</p></div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════
+     MODALS
+══════════════════════════════════════ -->
+
+<!-- ADD PRODUCT -->
+<div class="modal-overlay" id="add-stock-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📦 Add New Product</h3>
+      <button class="modal-close" onclick="closeModal('add-stock-modal')">✕</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>SKU / Barcode</label><input type="text" id="add-sku" placeholder="SKU-000"></div>
+      <div class="form-group"><label>Category</label>
+        <select id="add-cat"><option>Electronics</option><option>Furniture</option><option>Accessories</option><option>Parts</option><option>Other</option></select>
+      </div>
+    </div>
+    <div class="form-group"><label>Product Name</label><input type="text" id="add-name" placeholder="e.g. Wireless Keyboard Pro"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Quantity</label><input type="number" id="add-qty" placeholder="0" min="0" value="0"></div>
+      <div class="form-group"><label>Unit Price ($)</label><input type="number" id="add-price" placeholder="0.00" min="0" value="0"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Reorder Point</label><input type="number" id="add-reorder" placeholder="10" min="0" value="10"></div>
+      <div class="form-group"><label>Supplier</label>
+        <select id="add-supplier-sel"><option>TechWholesale Inc</option><option>Furniture World</option><option>AcceSource Ltd</option><option>BulkParts Co</option></select>
+      </div>
+    </div>
+    <div class="form-group"><label>Description (optional)</label><textarea id="add-desc" rows="2" placeholder="Optional product description"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('add-stock-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitAddProduct()">Add Product</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT PRODUCT -->
+<div class="modal-overlay" id="edit-stock-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>✏️ Edit Product</h3>
+      <button class="modal-close" onclick="closeModal('edit-stock-modal')">✕</button>
+    </div>
+    <input type="hidden" id="edit-id">
+    <div class="form-row">
+      <div class="form-group"><label>SKU / Barcode</label><input type="text" id="edit-sku" placeholder="SKU-000"></div>
+      <div class="form-group"><label>Category</label>
+        <select id="edit-cat"><option>Electronics</option><option>Furniture</option><option>Accessories</option><option>Parts</option><option>Other</option></select>
+      </div>
+    </div>
+    <div class="form-group"><label>Product Name</label><input type="text" id="edit-name" placeholder="Product name"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Quantity</label><input type="number" id="edit-qty" min="0"></div>
+      <div class="form-group"><label>Unit Price ($)</label><input type="number" id="edit-price" min="0" step="0.01"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('edit-stock-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitEditProduct()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE PRODUCT CONFIRM -->
+<div class="modal-overlay" id="delete-stock-modal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header">
+      <h3>🗑️ Delete Product</h3>
+      <button class="modal-close" onclick="closeModal('delete-stock-modal')">✕</button>
+    </div>
+    <div class="delete-confirm-box">
+      Are you sure you want to delete <strong id="delete-product-name">this product</strong>?<br>
+      This action <strong>cannot be undone</strong>.
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('delete-stock-modal')">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDeleteProduct()">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD SALE -->
+<div class="modal-overlay" id="add-sale-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>💳 New Sale</h3>
+      <button class="modal-close" onclick="closeModal('add-sale-modal')">✕</button>
+    </div>
+    <div class="form-group"><label>Customer Name / Company</label><input type="text" id="sale-customer" placeholder="Customer name"></div>
+    <div class="form-group"><label>Customer Email</label><input type="email" id="sale-email" placeholder="customer@email.com"></div>
+    <div class="form-group"><label>Product</label><select id="sale-product"></select></div>
+    <div class="form-row">
+      <div class="form-group"><label>Quantity</label><input type="number" id="sale-qty" placeholder="1" min="1" value="1"></div>
+      <div class="form-group"><label>Payment Method</label>
+        <select id="sale-payment"><option>Credit Card</option><option>Bank Transfer</option><option>PayPal</option><option>Cash</option></select>
+      </div>
+    </div>
+    <div class="form-group"><label>Status</label>
+      <select id="sale-status"><option>Completed</option><option>Pending</option><option>Processing</option></select>
+    </div>
+    <div class="form-group"><label>Notes (optional)</label><textarea id="sale-notes" rows="2" placeholder="Optional order notes"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('add-sale-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitAddSale()">Record Sale</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT SALE -->
+<div class="modal-overlay" id="edit-sale-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>✏️ Edit Sale</h3>
+      <button class="modal-close" onclick="closeModal('edit-sale-modal')">✕</button>
+    </div>
+    <input type="hidden" id="edit-sale-id">
+    <div class="form-group"><label>Customer</label><input type="text" id="edit-sale-customer"></div>
+    <div class="form-group"><label>Product</label><input type="text" id="edit-sale-product"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Quantity</label><input type="number" id="edit-sale-qty" min="1"></div>
+      <div class="form-group"><label>Amount ($)</label><input type="number" id="edit-sale-amount" min="0" step="0.01"></div>
+    </div>
+    <div class="form-group"><label>Status</label>
+      <select id="edit-sale-status"><option>Completed</option><option>Pending</option><option>Processing</option><option>Cancelled</option></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('edit-sale-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitEditSale()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE SALE CONFIRM -->
+<div class="modal-overlay" id="delete-sale-modal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header">
+      <h3>🗑️ Delete Sale</h3>
+      <button class="modal-close" onclick="closeModal('delete-sale-modal')">✕</button>
+    </div>
+    <div class="delete-confirm-box">
+      Delete order <strong id="delete-sale-id-label">#ORD-0000</strong> from <strong id="delete-sale-customer-label">Customer</strong>?<br>
+      This action <strong>cannot be undone</strong>.
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('delete-sale-modal')">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDeleteSale()">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD SUPPLIER -->
+<div class="modal-overlay" id="add-supplier-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🏭 Add Supplier</h3>
+      <button class="modal-close" onclick="closeModal('add-supplier-modal')">✕</button>
+    </div>
+    <div class="form-group"><label>Company Name</label><input type="text" id="sup-company" placeholder="e.g. TechWholesale Inc"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Contact Name</label><input type="text" id="sup-contact" placeholder="your name"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="sup-email" placeholder="contact@supplier.com"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Phone</label><input type="text" id="sup-phone" placeholder="+1 000 000 0000"></div>
+      <div class="form-group"><label>Category</label>
+        <select id="sup-cat"><option>Electronics</option><option>Furniture</option><option>Accessories</option><option>Parts</option><option>Mixed</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Lead Time (days)</label><input type="number" id="sup-lead" placeholder="7" min="1" value="7"></div>
+      <div class="form-group"><label>Status</label>
+        <select id="sup-status"><option>Active</option><option>Review</option><option>Inactive</option></select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('add-supplier-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitAddSupplier()">Add Supplier</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT SUPPLIER -->
+<div class="modal-overlay" id="edit-supplier-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>✏️ Edit Supplier</h3>
+      <button class="modal-close" onclick="closeModal('edit-supplier-modal')">✕</button>
+    </div>
+    <input type="hidden" id="edit-sup-id">
+    <div class="form-group"><label>Company Name</label><input type="text" id="edit-sup-company"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Contact Name</label><input type="text" id="edit-sup-contact"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="edit-sup-email"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Phone</label><input type="text" id="edit-sup-phone"></div>
+      <div class="form-group"><label>Category</label>
+        <select id="edit-sup-cat"><option>Electronics</option><option>Furniture</option><option>Accessories</option><option>Parts</option><option>Mixed</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Lead Time (days)</label><input type="number" id="edit-sup-lead" min="1"></div>
+      <div class="form-group"><label>Status</label>
+        <select id="edit-sup-status"><option>Active</option><option>Review</option><option>Inactive</option></select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('edit-supplier-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitEditSupplier()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE SUPPLIER CONFIRM -->
+<div class="modal-overlay" id="delete-supplier-modal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header">
+      <h3>🗑️ Delete Supplier</h3>
+      <button class="modal-close" onclick="closeModal('delete-supplier-modal')">✕</button>
+    </div>
+    <div class="delete-confirm-box">
+      Are you sure you want to remove <strong id="delete-supplier-name">this supplier</strong>?<br>
+      This action <strong>cannot be undone</strong>.
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('delete-supplier-modal')">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDeleteSupplier()">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+  /* ═══════════════════════════════════════
+   STATE
+═══════════════════════════════════════ */
+let isLoggedIn = false;
+let currentUser = { name: 'User', email: '' };
+let deleteTargetProductId = null;
+let deleteTargetSaleId = null;
+let deleteTargetSupplierId = null;
+
+/* ── Products ── */
+let products = [
+  { id:1, sku:'SKU-001', name:'Office Chair Pro',   cat:'Furniture',   qty:45,  price:250 },
+  { id:2, sku:'SKU-002', name:'Wireless Keyboard',  cat:'Electronics', qty:120, price:70  },
+  { id:3, sku:'SKU-003', name:'Laptop Stand X2',    cat:'Accessories', qty:3,   price:80  },
+  { id:4, sku:'SKU-004', name:'USB-C Hub',          cat:'Electronics', qty:88,  price:40  },
+  { id:5, sku:'SKU-005', name:'Monitor Arm',        cat:'Accessories', qty:0,   price:150 },
+  { id:6, sku:'SKU-006', name:'Standing Desk',      cat:'Furniture',   qty:22,  price:499 },
+  { id:7, sku:'SKU-007', name:'Webcam HD Pro',      cat:'Electronics', qty:5,   price:120 },
+  { id:8, sku:'SKU-008', name:'Headphone Wireless', cat:'Electronics', qty:10,  price:20  },
+];
+let nextProductId = 9;
+
+/* ── Sales ── */
+let sales = [
+  { id:2001, customer:'Acme Corp',       product:'Office Chair Pro', qty:5,  amount:1250, payment:'Bank Transfer', status:'Completed', date:'May 5, 2026' },
+  { id:2002, customer:'TechStart Ltd',   product:'Wireless Keyboard', qty:30, amount:2100, payment:'Credit Card',  status:'Pending',   date:'May 4, 2026' },
+  { id:2003, customer:'Global Supplies', product:'USB-C Hub',         qty:8,  amount:320,  payment:'PayPal',       status:'Completed', date:'May 4, 2026' },
+  { id:2004, customer:'Interior Pros',   product:'Standing Desk',     qty:2,  amount:998,  payment:'Bank Transfer', status:'Completed', date:'May 3, 2026' },
+  { id:2005, customer:'HomeOffice Co',   product:'Monitor Arm',       qty:3,  amount:450,  payment:'Credit Card',  status:'Cancelled', date:'May 2, 2026' },
+  { id:2006, customer:'Creative Studio', product:'Webcam HD Pro',     qty:10, amount:1200, payment:'Bank Transfer', status:'Processing',date:'May 2, 2026' },
+];
+let nextSaleId = 2007;
+
+/* ── Suppliers ── */
+let suppliers = [
+  { id:1, company:'TechWholesale Inc', cat:'Electronics', contact:'James Lee',    email:'james@techwh.com',      phone:'+1 415 100 2001', lead:3,  rating:4.9, status:'Active'   },
+  { id:2, company:'Furniture World',   cat:'Furniture',   contact:'Maria Santos', email:'orders@furworld.com',   phone:'+1 415 200 3002', lead:7,  rating:4.6, status:'Active'   },
+  { id:3, company:'AcceSource Ltd',    cat:'Accessories', contact:'Tom Harris',   email:'supply@accesource.io',  phone:'+1 415 300 4003', lead:5,  rating:4.4, status:'Active'   },
+  { id:4, company:'BulkParts Co',      cat:'Parts',       contact:'Nina Park',    email:'bulk@parts.co',         phone:'+1 415 400 5004', lead:14, rating:3.8, status:'Review'   },
+  { id:5, company:'Global Imports',    cat:'Mixed',       contact:'Omar Abdi',    email:'info@globalim.net',     phone:'+1 415 500 6005', lead:21, rating:4.1, status:'Inactive' },
+];
+let nextSupplierId = 6;
+
+/* ═══════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════ */
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById('page-' + page);
+  if (el) { el.classList.add('active'); window.scrollTo(0, 0); }
+
+  document.getElementById('nav-links-public').style.display  = isLoggedIn ? 'none' : 'flex';
+  document.getElementById('nav-links-dash').style.display    = isLoggedIn ? 'flex' : 'none';
+  document.getElementById('nav-actions-public').style.display = isLoggedIn ? 'none' : 'flex';
+  const authEl = document.getElementById('nav-actions-auth');
+  if (isLoggedIn) authEl.classList.add('visible'); else authEl.classList.remove('visible');
+
+  document.querySelectorAll('.nav-link').forEach(l => {
+    l.classList.toggle('active', l.dataset.page === page);
+  });
+
+  if (page === 'dashboard') { renderChart(); renderDashKPIs(); renderDashSales(); }
+  if (page === 'stock')     { renderStockTable(); renderStockKPIs(); }
+  if (page === 'sales')     { renderSalesTable(); renderSalesKPIs(); populateSaleProductSelect(); }
+  if (page === 'suppliers') { renderSuppliersTable(); renderSupplierKPIs(); }
+}
+
+/* ═══════════════════════════════════════
+   AUTH
+═══════════════════════════════════════ */
+function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass  = document.getElementById('login-pass').value.trim();
+  if (!email || !pass) { showToast('Please fill in all fields', 'error'); return; }
+  isLoggedIn = true;
+  const name = email.split('@')[0].replace(/[._]/g,' ');
+  currentUser = { name, email };
+  setUserUI(name);
+  showToast('Welcome back, ' + name + '!', 'success');
+  navigate('dashboard');
+}
+
+function doSignup() {
+  const fname = document.getElementById('su-fname').value.trim();
+  const lname = document.getElementById('su-lname').value.trim();
+  const email = document.getElementById('su-email').value.trim();
+  const pass  = document.getElementById('su-pass').value.trim();
+  if (!fname || !lname || !email || !pass) { showToast('Please fill in all fields', 'error'); return; }
+  if (pass.length < 8) { showToast('Password must be at least 8 characters', 'error'); return; }
+  isLoggedIn = true;
+  currentUser = { name: fname + ' ' + lname, email };
+  setUserUI(fname);
+  showToast('Account created! Welcome, ' + fname + '!', 'success');
+  navigate('dashboard');
+}
+
+function setUserUI(name) {
+  document.getElementById('logged-username').textContent = name;
+  document.getElementById('nav-avatar').textContent      = name[0].toUpperCase();
+  document.getElementById('dash-name').textContent       = name.charAt(0).toUpperCase() + name.slice(1);
+}
+
+function logout() {
+  isLoggedIn = false;
+  currentUser = { name: 'User', email: '' };
+  showToast('Logged out successfully', 'success');
+  navigate('home');
+}
+
+/* ═══════════════════════════════════════
+   HELPERS
+═══════════════════════════════════════ */
+function getStockStatus(qty) {
+  if (qty === 0) return { label: 'Out of Stock', cls: 'badge-red'    };
+  if (qty <= 5)  return { label: 'Low Stock',    cls: 'badge-red'    };
+  if (qty <= 15) return { label: 'Low Stock',    cls: 'badge-yellow' };
+  return               { label: 'In Stock',      cls: 'badge-green'  };
+}
+
+function getSaleStatusCls(status) {
+  const map = { 'Completed':'badge-green', 'Paid':'badge-green', 'Pending':'badge-yellow', 'Processing':'badge-blue', 'Cancelled':'badge-red' };
+  return map[status] || 'badge-blue';
+}
+
+function getSupStatusCls(status) {
+  const map = { 'Active':'badge-green', 'Review':'badge-yellow', 'Inactive':'badge-red' };
+  return map[status] || 'badge-blue';
+}
+
+function todayStr() {
+  return new Date().toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric' });
+}
+
+function fmtMoney(n) {
+  return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+}
+
+/* ═══════════════════════════════════════
+   CHART
+═══════════════════════════════════════ */
+function renderChart() {
+  const data   = [42,58,51,67,73,61,79,85,72,91,88,84];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const max    = Math.max(...data);
+  const cEl = document.getElementById('sales-chart');
+  const lEl = document.getElementById('chart-labels');
+  if (!cEl || !lEl) return;
+  cEl.innerHTML = data.map((v,i) =>
+    `<div class="chart-bar" style="height:${(v/max)*100}%" title="${months[i]}: $${v}K">
+       <span class="tip">$${v}K</span>
+     </div>`
+  ).join('');
+  lEl.innerHTML = months.map(m => `<span>${m}</span>`).join('');
+}
+
+/* ═══════════════════════════════════════
+   DASHBOARD KPIs & SALES PREVIEW
+═══════════════════════════════════════ */
+function renderDashKPIs() {
+  const totalVal = products.reduce((s, p) => s + p.qty * p.price, 0);
+  const lowCount = products.filter(p => p.qty >= 0 && p.qty <= 15).length;
+  const actSup   = suppliers.filter(s => s.status === 'Active').length;
+  document.getElementById('kpi-total').textContent    = products.length;
+  document.getElementById('kpi-value').textContent    = fmtMoney(totalVal);
+  document.getElementById('kpi-low').textContent      = lowCount;
+  document.getElementById('kpi-suppliers').textContent = actSup;
+}
+
+function renderDashSales() {
+  const tbody = document.getElementById('dash-sales-body');
+  if (!tbody) return;
+  const recent = sales.slice(-5).reverse();
+  if (!recent.length) { tbody.innerHTML = '<tr class="empty-row"><td colspan="6">No sales yet</td></tr>'; return; }
+  tbody.innerHTML = recent.map(s =>
+    `<tr>
+      <td>#ORD-${s.id}</td>
+      <td>${s.customer}</td>
+      <td>${s.product} × ${s.qty}</td>
+      <td>${fmtMoney(s.amount)}</td>
+      <td><span class="badge ${getSaleStatusCls(s.status)}">${s.status}</span></td>
+      <td>${s.date}</td>
+    </tr>`
+  ).join('');
+}
+
+/* ═══════════════════════════════════════
+   STOCK
+═══════════════════════════════════════ */
+function renderStockKPIs() {
+  const totalVal = products.reduce((s, p) => s + p.qty * p.price, 0);
+  const lowCount = products.filter(p => p.qty >= 0 && p.qty <= 15).length;
+  const inStock  = products.filter(p => p.qty > 15).length;
+  const pct      = products.length ? Math.round((inStock / products.length) * 100) : 0;
+  document.getElementById('stock-kpi-total').textContent = products.length;
+  document.getElementById('stock-kpi-val').textContent   = fmtMoney(totalVal);
+  document.getElementById('stock-kpi-low').textContent   = lowCount;
+  document.getElementById('stock-kpi-in').textContent    = inStock;
+  document.getElementById('stock-kpi-pct').textContent   = pct + '%';
+}
+
+function renderStockTable() {
+  const tbody = document.getElementById('stock-body');
+  if (!tbody) return;
+  const q = (document.getElementById('stock-search')?.value || '').toLowerCase();
+  const visible = products.filter(p =>
+    p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q)
+  );
+  if (!visible.length) {
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="8">No products found</td></tr>';
+    return;
+  }
+  tbody.innerHTML = visible.map(p => {
+    const s = getStockStatus(p.qty);
+    return `<tr>
+      <td>${p.sku}</td>
+      <td><strong>${p.name}</strong></td>
+      <td>${p.cat}</td>
+      <td>${p.qty}</td>
+      <td>$${p.price.toFixed(2)}</td>
+      <td>${fmtMoney(p.qty * p.price)}</td>
+      <td><span class="badge ${s.cls}">${s.label}</span></td>
+      <td>
+        <div class="td-actions">
+          <button class="btn btn-ghost btn-sm" onclick="openEditProductModal(${p.id})">✏️ Edit</button>
+          <button class="btn btn-ghost btn-sm" onclick="printProduct(${p.id})">🖨️ Print</button>
+          <button class="btn btn-danger btn-sm" onclick="openDeleteProductModal(${p.id})">🗑️ Delete</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+  renderStockKPIs();
+}
+
+/* ── Add Product ── */
+function submitAddProduct() {
+  const sku   = document.getElementById('add-sku').value.trim();
+  const name  = document.getElementById('add-name').value.trim();
+  const cat   = document.getElementById('add-cat').value;
+  const qty   = parseInt(document.getElementById('add-qty').value) || 0;
+  const price = parseFloat(document.getElementById('add-price').value) || 0;
+  if (!sku || !name) { showToast('SKU and Product Name are required', 'error'); return; }
+  if (products.find(p => p.sku === sku)) { showToast('SKU already exists', 'error'); return; }
+  products.push({ id: nextProductId++, sku, name, cat, qty, price });
+  // Reset form
+  ['add-sku','add-name','add-qty','add-price','add-reorder','add-desc'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = el.type === 'number' ? (id==='add-reorder'?'10':'0') : '';
+  });
+  closeModal('add-stock-modal');
+  renderStockTable();
+  showToast('✅ Product "' + name + '" added!', 'success');
+}
+
+/* ── Edit Product ── */
+function openEditProductModal(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('edit-id').value    = id;
+  document.getElementById('edit-sku').value   = p.sku;
+  document.getElementById('edit-name').value  = p.name;
+  document.getElementById('edit-qty').value   = p.qty;
+  document.getElementById('edit-price').value = p.price;
+  // Set category select
+  const catSel = document.getElementById('edit-cat');
+  for (let i = 0; i < catSel.options.length; i++) {
+    if (catSel.options[i].value === p.cat) { catSel.selectedIndex = i; break; }
+  }
+  openModal('edit-stock-modal');
+}
+
+function submitEditProduct() {
+  const id    = parseInt(document.getElementById('edit-id').value);
+  const p     = products.find(x => x.id === id);
+  if (!p) return;
+  const sku   = document.getElementById('edit-sku').value.trim();
+  const name  = document.getElementById('edit-name').value.trim();
+  if (!sku || !name) { showToast('SKU and Name are required', 'error'); return; }
+  const dupSku = products.find(x => x.sku === sku && x.id !== id);
+  if (dupSku) { showToast('SKU already used by another product', 'error'); return; }
+  p.sku   = sku;
+  p.name  = name;
+  p.cat   = document.getElementById('edit-cat').value;
+  p.qty   = parseInt(document.getElementById('edit-qty').value) || 0;
+  p.price = parseFloat(document.getElementById('edit-price').value) || 0;
+  closeModal('edit-stock-modal');
+  renderStockTable();
+  showToast('✅ Product updated!', 'success');
+}
+
+/* ── Delete Product ── */
+function openDeleteProductModal(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  deleteTargetProductId = id;
+  document.getElementById('delete-product-name').textContent = p.name;
+  openModal('delete-stock-modal');
+}
+
+function confirmDeleteProduct() {
+  if (deleteTargetProductId === null) return;
+  const p = products.find(x => x.id === deleteTargetProductId);
+  products = products.filter(x => x.id !== deleteTargetProductId);
+  deleteTargetProductId = null;
+  closeModal('delete-stock-modal');
+  renderStockTable();
+  showToast('🗑️ "' + (p ? p.name : 'Product') + '" deleted', 'success');
+}
+
+/* ── Print Product ── */
+function printProduct(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  const s   = getStockStatus(p.qty);
+  const now = new Date().toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
+  const sCls = p.qty === 0 ? 'color:#b91c1c' : p.qty <= 15 ? 'color:#b45309' : 'color:#15803d';
+  const win = window.open('', '_blank', 'width=640,height=580');
+  win.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<title>Product Report — ${p.name}</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Segoe UI',Arial,sans-serif;padding:2.5rem;color:#111;background:#fff}
+.logo{font-size:22px;font-weight:800;margin-bottom:0.25rem}.logo span{color:#7c3aed}
+.sub{font-size:12px;color:#888;margin-bottom:2rem}h1{font-size:18px;font-weight:700;margin-bottom:0.3rem}
+.date{font-size:12px;color:#888;margin-bottom:1.8rem}
+table{width:100%;border-collapse:collapse;margin-bottom:2rem}
+th{text-align:left;padding:10px 14px;background:#f5f3ff;color:#4c1d95;font-size:13px;font-weight:600;border-bottom:2px solid #ede9fe}
+td{padding:10px 14px;border-bottom:1px solid #f0f0f0;font-size:13px}td:first-child{color:#555;font-weight:500}
+.footer{font-size:11px;color:#aaa;border-top:1px solid #eee;padding-top:1rem;text-align:center}
+.pb{margin-bottom:1.5rem}.pb button{padding:8px 20px;background:#7c3aed;color:#fff;border:none;border-radius:6px;font-size:13px;cursor:pointer}
+@media print{.pb{display:none}}</style></head><body>
+<div class="logo">Stock<span>Pro</span></div>
+<div class="sub">Inventory Management System</div>
+<div class="pb"><button onclick="window.print()">🖨️ Print this report</button></div>
+<h1>Product Detail Report</h1><p class="date">Generated: ${now}</p>
+<table><thead><tr><th>Field</th><th>Details</th></tr></thead><tbody>
+<tr><td>SKU</td><td>${p.sku}</td></tr>
+<tr><td>Product Name</td><td>${p.name}</td></tr>
+<tr><td>Category</td><td>${p.cat}</td></tr>
+<tr><td>Quantity in Stock</td><td>${p.qty} units</td></tr>
+<tr><td>Unit Price</td><td>$${p.price.toFixed(2)}</td></tr>
+<tr><td>Total Stock Value</td><td>$${(p.qty*p.price).toLocaleString('en-US',{minimumFractionDigits:2})}</td></tr>
+<tr><td>Stock Status</td><td style="${sCls}">${s.label}</td></tr>
+</tbody></table>
+<div class="footer">© 2026 StockPro Inc. — Confidential Inventory Report</div>
+</body></html>`);
+  win.document.close();
+}
+
+/* ── Print Full Stock Report ── */
+function printStockReport() {
+  const now   = new Date().toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
+  const total = products.reduce((s, p) => s + p.qty * p.price, 0);
+  const inS   = products.filter(p => p.qty > 15).length;
+  const lowS  = products.filter(p => p.qty > 0 && p.qty <= 15).length;
+  const outS  = products.filter(p => p.qty === 0).length;
+  const rows  = products.map(p => {
+    const s   = getStockStatus(p.qty);
+    const cls = p.qty === 0 ? 'color:#b91c1c' : p.qty <= 15 ? 'color:#b45309' : 'color:#15803d';
+    return `<tr><td>${p.sku}</td><td>${p.name}</td><td>${p.cat}</td>
+      <td style="text-align:right">${p.qty}</td><td style="text-align:right">$${p.price.toFixed(2)}</td>
+      <td style="text-align:right">$${(p.qty*p.price).toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+      <td style="${cls}">${s.label}</td></tr>`;
+  }).join('');
+  const win = window.open('', '_blank', 'width=900,height=700');
+  win.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<title>Full Stock Report</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Segoe UI',Arial,sans-serif;padding:2.5rem;color:#111;background:#fff}
+.hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2rem}
+.logo{font-size:24px;font-weight:800}.logo span{color:#7c3aed}.meta{font-size:12px;color:#888;margin-top:0.3rem}
+.summary{display:flex;gap:1.5rem;margin-bottom:2rem;flex-wrap:wrap}
+.kpi{background:#f9f8ff;border:1px solid #ede9fe;border-radius:8px;padding:0.8rem 1.2rem;min-width:130px}
+.kpi-label{font-size:11px;color:#888}.kpi-val{font-size:20px;font-weight:800;color:#4c1d95;margin-top:2px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{background:#f5f3ff;color:#4c1d95;padding:10px 12px;text-align:left;font-weight:600;border-bottom:2px solid #ede9fe}
+td{padding:9px 12px;border-bottom:1px solid #f3f3f3}
+tfoot td{background:#f5f3ff;font-weight:700;padding:10px 12px;border-top:2px solid #ede9fe}
+.footer{font-size:11px;color:#aaa;border-top:1px solid #eee;padding-top:1rem;text-align:center;margin-top:2rem}
+.pb{margin-bottom:1.5rem}.pb button{padding:8px 20px;background:#7c3aed;color:#fff;border:none;border-radius:6px;font-size:13px;cursor:pointer}
+@media print{.pb{display:none}}</style></head><body>
+<div class="hdr">
+  <div><div class="logo">Stock<span>Pro</span></div><div class="meta">Inventory Management System</div></div>
+  <div style="text-align:right"><div style="font-size:14px;font-weight:600">Full Stock Report</div><div class="meta">Generated: ${now}</div></div>
+</div>
+<div class="pb"><button onclick="window.print()">🖨️ Print Full Report</button></div>
+<div class="summary">
+  <div class="kpi"><div class="kpi-label">Total Products</div><div class="kpi-val">${products.length}</div></div>
+  <div class="kpi"><div class="kpi-label">Stock Value</div><div class="kpi-val">$${(total/1000).toFixed(1)}K</div></div>
+  <div class="kpi"><div class="kpi-label">In Stock</div><div class="kpi-val" style="color:#15803d">${inS}</div></div>
+  <div class="kpi"><div class="kpi-label">Low Stock</div><div class="kpi-val" style="color:#b45309">${lowS}</div></div>
+  <div class="kpi"><div class="kpi-label">Out of Stock</div><div class="kpi-val" style="color:#b91c1c">${outS}</div></div>
+</div>
+<table>
+<thead><tr><th>SKU</th><th>Product</th><th>Category</th><th style="text-align:right">Qty</th><th style="text-align:right">Unit Price</th><th style="text-align:right">Stock Value</th><th>Status</th></tr></thead>
+<tbody>${rows}</tbody>
+<tfoot><tr><td colspan="5">Total Stock Value</td><td style="text-align:right">$${total.toLocaleString('en-US',{minimumFractionDigits:2})}</td><td></td></tr></tfoot>
+</table>
+<div class="footer">© 2026 StockPro Inc. — ${products.length} items listed</div>
+</body></html>`);
+  win.document.close();
+}
+
+/* ═══════════════════════════════════════
+   SALES
+═══════════════════════════════════════ */
+function renderSalesKPIs() {
+  const totalRev  = sales.reduce((s, x) => s + x.amount, 0);
+  const completed = sales.filter(x => x.status === 'Completed' || x.status === 'Paid').length;
+  const pending   = sales.filter(x => x.status === 'Pending' || x.status === 'Processing').length;
+  document.getElementById('sales-kpi-rev').textContent    = fmtMoney(totalRev);
+  document.getElementById('sales-kpi-orders').textContent = sales.length;
+  document.getElementById('sales-kpi-paid').textContent   = completed;
+  document.getElementById('sales-kpi-pending').textContent = pending;
+}
+
+function populateSaleProductSelect() {
+  const sel = document.getElementById('sale-product');
+  if (!sel) return;
+  sel.innerHTML = products.map(p => `<option value="${p.id}">${p.name} — $${p.price}</option>`).join('');
+}
+
+function renderSalesTable() {
+  const tbody = document.getElementById('sales-body');
+  if (!tbody) return;
+  const q = (document.getElementById('sales-search')?.value || '').toLowerCase();
+  const visible = sales.filter(s =>
+    s.customer.toLowerCase().includes(q) || s.product.toLowerCase().includes(q) ||
+    String(s.id).includes(q) || s.status.toLowerCase().includes(q)
+  );
+  if (!visible.length) {
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="9">No sales found</td></tr>';
+    return;
+  }
+  tbody.innerHTML = visible.map(s =>
+    `<tr>
+      <td>#ORD-${s.id}</td>
+      <td>${s.customer}</td>
+      <td>${s.product}</td>
+      <td>${s.qty}</td>
+      <td>${fmtMoney(s.amount)}</td>
+      <td>${s.payment}</td>
+      <td><span class="badge ${getSaleStatusCls(s.status)}">${s.status}</span></td>
+      <td>${s.date}</td>
+      <td>
+        <div class="td-actions">
+          <button class="btn btn-ghost btn-sm" onclick="openEditSaleModal(${s.id})">✏️ Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="openDeleteSaleModal(${s.id})">🗑️ Delete</button>
+        </div>
+      </td>
+    </tr>`
+  ).join('');
+  renderSalesKPIs();
+}
+
+/* ── Add Sale ── */
+function submitAddSale() {
+  const customer = document.getElementById('sale-customer').value.trim();
+  const prodSel  = document.getElementById('sale-product');
+  const qty      = parseInt(document.getElementById('sale-qty').value) || 1;
+  const payment  = document.getElementById('sale-payment').value;
+  const status   = document.getElementById('sale-status').value;
+  if (!customer) { showToast('Customer name is required', 'error'); return; }
+  const prodId = parseInt(prodSel.value);
+  const prod   = products.find(p => p.id === prodId);
+  if (!prod) { showToast('Please select a valid product', 'error'); return; }
+  sales.push({
+    id: nextSaleId++,
+    customer,
+    product: prod.name,
+    qty,
+    amount: qty * prod.price,
+    payment,
+    status,
+    date: todayStr()
+  });
+  // Deduct from stock
+  prod.qty = Math.max(0, prod.qty - qty);
+  // Reset
+  ['sale-customer','sale-email','sale-notes'].forEach(id => { const el = document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('sale-qty').value = 1;
+  closeModal('add-sale-modal');
+  renderSalesTable();
+  showToast('✅ Sale recorded! Stock updated.', 'success');
+}
+
+/* ── Edit Sale ── */
+function openEditSaleModal(id) {
+  const s = sales.find(x => x.id === id);
+  if (!s) return;
+  document.getElementById('edit-sale-id').value       = id;
+  document.getElementById('edit-sale-customer').value = s.customer;
+  document.getElementById('edit-sale-product').value  = s.product;
+  document.getElementById('edit-sale-qty').value      = s.qty;
+  document.getElementById('edit-sale-amount').value   = s.amount;
+  const sel = document.getElementById('edit-sale-status');
+  for (let i = 0; i < sel.options.length; i++) {
+    if (sel.options[i].value === s.status) { sel.selectedIndex = i; break; }
+  }
+  openModal('edit-sale-modal');
+}
+
+function submitEditSale() {
+  const id = parseInt(document.getElementById('edit-sale-id').value);
+  const s  = sales.find(x => x.id === id);
+  if (!s) return;
+  s.customer = document.getElementById('edit-sale-customer').value.trim() || s.customer;
+  s.product  = document.getElementById('edit-sale-product').value.trim() || s.product;
+  s.qty      = parseInt(document.getElementById('edit-sale-qty').value) || s.qty;
+  s.amount   = parseFloat(document.getElementById('edit-sale-amount').value) || s.amount;
+  s.status   = document.getElementById('edit-sale-status').value;
+  closeModal('edit-sale-modal');
+  renderSalesTable();
+  showToast('✅ Sale updated!', 'success');
+}
+
+/* ── Delete Sale ── */
+function openDeleteSaleModal(id) {
+  const s = sales.find(x => x.id === id);
+  if (!s) return;
+  deleteTargetSaleId = id;
+  document.getElementById('delete-sale-id-label').textContent       = '#ORD-' + id;
+  document.getElementById('delete-sale-customer-label').textContent = s.customer;
+  openModal('delete-sale-modal');
+}
+
+function confirmDeleteSale() {
+  if (deleteTargetSaleId === null) return;
+  sales = sales.filter(x => x.id !== deleteTargetSaleId);
+  deleteTargetSaleId = null;
+  closeModal('delete-sale-modal');
+  renderSalesTable();
+  showToast('🗑️ Sale deleted', 'success');
+}
+
+/* ═══════════════════════════════════════
+   SUPPLIERS
+═══════════════════════════════════════ */
+function renderSupplierKPIs() {
+  const total    = suppliers.length;
+  const active   = suppliers.filter(s => s.status === 'Active').length;
+  const review   = suppliers.filter(s => s.status === 'Review').length;
+  const inactive = suppliers.filter(s => s.status === 'Inactive').length;
+  document.getElementById('sup-kpi-total').textContent    = total;
+  document.getElementById('sup-kpi-active').textContent   = active;
+  document.getElementById('sup-kpi-review').textContent   = review;
+  document.getElementById('sup-kpi-inactive').textContent = inactive;
+}
+
+function renderSuppliersTable() {
+  const tbody = document.getElementById('sup-body');
+  if (!tbody) return;
+  const q = (document.getElementById('sup-search')?.value || '').toLowerCase();
+  const visible = suppliers.filter(s =>
+    s.company.toLowerCase().includes(q) || s.cat.toLowerCase().includes(q) ||
+    s.contact.toLowerCase().includes(q) || s.email.toLowerCase().includes(q) ||
+    s.status.toLowerCase().includes(q)
+  );
+  if (!visible.length) {
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="9">No suppliers found</td></tr>';
+    return;
+  }
+  tbody.innerHTML = visible.map((s, i) =>
+    `<tr>
+      <td>SUP-${String(s.id).padStart(2,'0')}</td>
+      <td><strong>${s.company}</strong></td>
+      <td>${s.cat}</td>
+      <td>${s.contact}<br><small style="color:var(--text-muted)">${s.email}</small></td>
+      <td>${s.phone}</td>
+      <td>${s.lead} days</td>
+      <td>⭐ ${s.rating.toFixed(1)}</td>
+      <td><span class="badge ${getSupStatusCls(s.status)}">${s.status}</span></td>
+      <td>
+        <div class="td-actions">
+          <button class="btn btn-ghost btn-sm" onclick="openEditSupplierModal(${s.id})">✏️ Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="openDeleteSupplierModal(${s.id})">🗑️ Delete</button>
+        </div>
+      </td>
+    </tr>`
+  ).join('');
+  renderSupplierKPIs();
+}
+
+/* ── Add Supplier ── */
+function submitAddSupplier() {
+  const company = document.getElementById('sup-company').value.trim();
+  const contact = document.getElementById('sup-contact').value.trim();
+  const email   = document.getElementById('sup-email').value.trim();
+  const phone   = document.getElementById('sup-phone').value.trim();
+  const cat     = document.getElementById('sup-cat').value;
+  const lead    = parseInt(document.getElementById('sup-lead').value) || 7;
+  const status  = document.getElementById('sup-status').value;
+  if (!company) { showToast('Company name is required', 'error'); return; }
+  if (!email)   { showToast('Email is required', 'error'); return; }
+  suppliers.push({ id: nextSupplierId++, company, cat, contact, email, phone, lead, rating: 5.0, status });
+  ['sup-company','sup-contact','sup-email','sup-phone'].forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('sup-lead').value = 7;
+  closeModal('add-supplier-modal');
+  renderSuppliersTable();
+  showToast('✅ Supplier "' + company + '" added!', 'success');
+}
+
+/* ── Edit Supplier ── */
+function openEditSupplierModal(id) {
+  const s = suppliers.find(x => x.id === id);
+  if (!s) return;
+  document.getElementById('edit-sup-id').value      = id;
+  document.getElementById('edit-sup-company').value = s.company;
+  document.getElementById('edit-sup-contact').value = s.contact;
+  document.getElementById('edit-sup-email').value   = s.email;
+  document.getElementById('edit-sup-phone').value   = s.phone;
+  document.getElementById('edit-sup-lead').value    = s.lead;
+  const catSel = document.getElementById('edit-sup-cat');
+  for (let i = 0; i < catSel.options.length; i++) {
+    if (catSel.options[i].value === s.cat) { catSel.selectedIndex = i; break; }
+  }
+  const stSel = document.getElementById('edit-sup-status');
+  for (let i = 0; i < stSel.options.length; i++) {
+    if (stSel.options[i].value === s.status) { stSel.selectedIndex = i; break; }
+  }
+  openModal('edit-supplier-modal');
+}
+
+function submitEditSupplier() {
+  const id = parseInt(document.getElementById('edit-sup-id').value);
+  const s  = suppliers.find(x => x.id === id);
+  if (!s) return;
+  s.company = document.getElementById('edit-sup-company').value.trim() || s.company;
+  s.contact = document.getElementById('edit-sup-contact').value.trim();
+  s.email   = document.getElementById('edit-sup-email').value.trim();
+  s.phone   = document.getElementById('edit-sup-phone').value.trim();
+  s.cat     = document.getElementById('edit-sup-cat').value;
+  s.lead    = parseInt(document.getElementById('edit-sup-lead').value) || s.lead;
+  s.status  = document.getElementById('edit-sup-status').value;
+  closeModal('edit-supplier-modal');
+  renderSuppliersTable();
+  showToast('✅ Supplier updated!', 'success');
+}
+
+/* ── Delete Supplier ── */
+function openDeleteSupplierModal(id) {
+  const s = suppliers.find(x => x.id === id);
+  if (!s) return;
+  deleteTargetSupplierId = id;
+  document.getElementById('delete-supplier-name').textContent = s.company;
+  openModal('delete-supplier-modal');
+}
+
+function confirmDeleteSupplier() {
+  if (deleteTargetSupplierId === null) return;
+  const s = suppliers.find(x => x.id === deleteTargetSupplierId);
+  suppliers = suppliers.filter(x => x.id !== deleteTargetSupplierId);
+  deleteTargetSupplierId = null;
+  closeModal('delete-supplier-modal');
+  renderSuppliersTable();
+  showToast('🗑️ "' + (s ? s.company : 'Supplier') + '" removed', 'success');
+}
+
+/* ═══════════════════════════════════════
+   MODALS  (unified: use .open class)
+═══════════════════════════════════════ */
+function openModal(id) {
+  const m = document.getElementById(id);
+  if (m) m.classList.add('open');
+}
+
+function closeModal(id) {
+  const m = document.getElementById(id);
+  if (m) m.classList.remove('open');
+}
+
+/* Close when clicking outside modal box */
+document.addEventListener('click', function(e) {
+  if (e.target.classList.contains('modal-overlay')) {
+    e.target.classList.remove('open');
+  }
+});
+
+/* Close modals with Escape key */
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+  }
+});
+
+/* ═══════════════════════════════════════
+   TOAST NOTIFICATIONS
+═══════════════════════════════════════ */
+function showToast(message, type) {
+  const wrap = document.getElementById('toast-wrap');
+  if (!wrap) return;
+  const toast = document.createElement('div');
+  toast.className = 'toast ' + (type || 'success');
+  toast.textContent = message;
+  wrap.appendChild(toast);
+  setTimeout(() => toast.remove(), 3500);
+}
+
+/* ═══════════════════════════════════════
+   INIT
+═══════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', function() {
+  navigate('login');
+});
+</script>
+</body>
+</html>
